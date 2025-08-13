@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- External library -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <!-- External library -->
+
+    <title>Document</title>
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: rgb(30, 0, 77);
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        #center-div {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #task-table {
+            width: 60%;
+            background-color: rgb(239, 239, 239);
+            margin-top: 130px;
+
+        }
+
+        .task {
+            display: flex;
+            background-color: white;
+            padding: 5px;
+            margin: 8px;
+            border-radius: 20px;
+            border-bottom: solid black 1px;
+            transition: 0.2s;
+        }
+
+        .done {
+            background-color: rgb(83, 183, 83);
+        }
+
+        .task:hover {
+            box-shadow: 0px 3px 15px rgba(97, 97, 97, 0.843);
+            ;
+        }
+
+        #header {
+            width: 100%;
+            text-align: center;
+            background-color: rgb(92, 52, 155);
+            color: white;
+            padding-bottom: 8px;
+            padding-top: 8px;
+        }
+
+        button {
+            font-size: 20px;
+            border: none;
+        }
+
+        button.circular {
+            float: right;
+            margin-right: 10px;
+            background-color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            border: none;
+            line-height: 0;
+        }
+
+        button.circular:hover {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div style="direction: rtl;">
+        <!-- Center div -->
+        <div id="center-div" style="border-radius: 20px;">
+            <!-- task-table -->
+            <div id="task-table">
+                <!-- Header -->
+                <div id="header">
+                    <h1 style="display: inline;">مهامي</h1>
+                    <button class="circular" id="add"><i class="fa-solid fa-plus"></i></button>
+
+                </div>
+                <!-- Header -->
+                <!-- Tasks -->
+                <div id="tasks">
+
+
+
+                </div>
+                <!-- Tasks -->
+
+            </div>
+            <!-- task-table -->
+
+        </div>
+        <!-- Center div -->
+
+    </div>
+</body>
+<script>
+    let tasks = [
+        {
+            "title": "شراء كتاب",
+            "date": cuurentDate(),
+            "isDone": false
+        },
+        {
+            "title": "إنهاء مشروع",
+            "date": cuurentDate(),
+            "isDone": true
+        },
+        {
+            "title": "إستحمام",
+            "date": cuurentDate(),
+            "isDone": false
+        }
+    ]
+
+    function getTaskFromStorage() {
+        let retreveTask = JSON.parse(localStorage.getItem("tasks"))
+        if (retreveTask == null)
+            tasks = []
+        else
+            tasks = JSON.parse(localStorage.getItem("tasks"))
+    }
+    getTaskFromStorage()
+    // Date of create task
+    function cuurentDate() {
+        const d = new Date()
+        var date = ` ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`
+        return date
+    }
+    // fill the tasks on the table
+    function fillTheTasks() {
+        let index = 0
+
+        document.getElementById("tasks").innerHTML = ""
+        for (task of tasks) {
+            let content = `<!-- Task -->
+                    <div class="task ${task.isDone ? `done` : ``}" >
+
+                       
+                        <!-- Task Info -->
+                        <div class="task-info" style="  width: 70%;">
+                            <h2>${task.title}</h2>
+                            <div>
+                                <i class="fa-regular fa-calendar-days"></i>
+                                <span>
+                                ${task.date}
+                                </span>
+                            </div>
+                             
+                        </div>
+                        <!-- Task Info -->
+
+                        <!-- Task Action -->
+                        <div class="task-action" style="display: flex;justify-content:space-between ;align-items: center; width: 20%; color: white;">
+                            <button onClick="deleteTask(${index})" class="circular" style="background-color: rgb(114, 0,0);color: white;"><i class="fa-solid fa-trash"></i></button>
+                            ${task.isDone ? `
+                             <button class="circular"onClick="completeTask(${index})"  style="background-color: rgb(114, 0,0);color: white;"><i class="fa-solid fa-xmark"></i></button>
+
+                            `: `
+                             <button class="circular"onClick="completeTask(${index})"  style="background-color: rgb(0, 150,30);color: white;"><i class="fa-solid fa-check"></i></button>
+                            `}
+                           <button class="circular" onClick="editTask(${index})" style="background-color: rgb(0, 16,197);color: white;"><i class="fa-solid fa-pen"></i></button>
+
+                        </div>
+                        <!-- Task Action -->
+
+                    </div>
+                    <!-- Task -->`
+            document.getElementById("tasks").innerHTML += content
+            index++
+
+        }
+    }
+    fillTheTasks()
+
+    // add task
+    document.getElementById("add").addEventListener("click", function () {
+
+        let taskName = prompt("الرجاء إدخال عنوان المهمة")
+        let taskObj = {
+            "title": taskName,
+            "date": cuurentDate(),
+            "isDone": false
+        }
+        tasks.push(taskObj)
+
+        storeTasks()
+        fillTheTasks()
+
+    })
+
+
+
+// delete task
+    function deleteTask(index) {
+        let task = tasks[index]
+        let iscon = confirm("هل متأكد من حذف مهمة : " + task.title)
+        if (iscon) {
+            tasks.splice(index, 1)
+            storeTasks()
+            fillTheTasks()
+        }
+    }
+    // edit task
+    function editTask(index) {
+        let task = tasks[index]
+        let newName = prompt("الرجاء تحديد عنوان المهمة : ", task.title)
+
+        task.title = newName
+        storeTasks()
+        fillTheTasks()
+
+    }
+    // complete task
+    function completeTask(index) {
+        let task = tasks[index]
+
+        if (task.isDone)
+            task.isDone = false
+        else
+            task.isDone = true
+        storeTasks()
+        fillTheTasks()
+    }
+
+    // storage functions
+    function storeTasks() {
+        let tasksString = JSON.stringify(tasks)
+        localStorage.setItem("tasks", tasksString)
+    }
+</script>
+
+</html>
